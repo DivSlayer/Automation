@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card mb-4 bg-white">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h3 class="text-primary">خوش آمدید، {{ request.user.get_full_name }}</h3>
+                {% if personnel %}
+                    <p class="text-muted mb-0">{{ personnel.position }} | {{ personnel.department }}</p>
+                {% endif %}
+            </div>
+            <div class="text-center">
+                <h5 class="mb-0">{{ now|date:"l j F" }}</h5>
+                <small>{{ now|time:"H:i" }}</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Attendance Widget -->
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header bg-success text-white">وضعیت حضور امروز</div>
+            <div class="card-body text-center">
+                {% if attendance %}
+                    <h2 class="display-6">{{ attendance.time_in|time:"H:i" }}</h2>
+                    <p class="text-success">زمان ورود ثبت شده</p>
+                    {% if not attendance.time_out %}
+                        <a href="{% url 'attendance:clock_out' %}" class="btn btn-danger w-50">خروج</a>
+                    {% else %}
+                        <p>زمان خروج: {{ attendance.time_out|time:"H:i" }}</p>
+                    {% endif %}
+                {% else %}
+                    <p class="text-muted">هنوز وارد نشده‌اید</p>
+                    <a href="{% url 'attendance:clock_in' %}" class="btn btn-primary w-50">ثبت ورود</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Links Widget -->
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header bg-info text-white">دسترسی سریع</div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    شما <strong>{{ unread_messages }}</strong> پیام خوانده نشده دارید.
+                </div>
+                <div class="d-grid gap-2">
+                    <a href="{% url 'message:send' %}" class="btn btn-outline-primary">ارسال پیام</a>
+                    <a href="{% url 'leave_request:create' %}" class="btn btn-outline-secondary">درخواست مرخصی</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

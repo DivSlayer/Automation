@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 text-primary">{{ msg.subject }}</h5>
+                <small class="text-muted">{{ msg.created_at|date:"Y/m/d H:i" }}</small>
+            </div>
+            <div class="card-body">
+                <div class="mb-4 border-bottom pb-3">
+                    <strong>فرستنده:</strong> 
+                    {{ msg.sender.get_full_name|default:msg.sender.username }}
+                    {% if msg.sender.personnel %}
+                        <span class="badge bg-light text-dark border">{{ msg.sender.personnel.position }}</span>
+                    {% endif %}
+                </div>
+                
+                <div class="message-body" style="white-space: pre-wrap; line-height: 1.8;">{{ msg.body }}</div>
+            </div>
+            <div class="card-footer bg-light d-flex justify-content-between">
+                <a href="{% url 'message:inbox' %}" class="btn btn-secondary">بازگشت</a>
+                <!-- Optional: You could add a Reply button logic later -->
+                <a href="{% url 'message:send' %}" class="btn btn-outline-primary">پاسخ</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

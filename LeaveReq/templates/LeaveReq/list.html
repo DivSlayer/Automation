@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+    <h3>تاریخچه مرخصی‌ها</h3>
+    <div class="d-flex gap-2">
+        <!-- دکمه مدیریت فقط برای کارکنان ارشد/مدیران نمایش داده می‌شود -->
+        {% if request.user.is_staff %}
+            <a href="{% url 'leave_request:manage_list' %}" class="btn btn-warning text-dark">
+                پنل مدیریت
+            </a>
+        {% endif %}
+        
+        <a href="{% url 'leave_request:create' %}" class="btn btn-primary">درخواست جدید +</a>
+    </div>
+</div>
+<div class="card">
+    <table class="table table-hover mb-0">
+        <thead><tr><th>نوع</th><th>زمان</th><th>وضعیت</th></tr></thead>
+        <tbody>
+        {% for leave in leaves %}
+            <tr>
+                <td>{{ leave.get_leave_type_display }}</td>
+                <td dir="ltr" class="text-end">{{ leave.start_datetime|date:"Y-m-d H:i" }}</td>
+                <td>
+                    <span class="badge bg-{% if leave.status == 'approved' %}success{% elif leave.status == 'rejected' %}danger{% else %}warning{% endif %}">
+                        {{ leave.get_status_display }}
+                    </span>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

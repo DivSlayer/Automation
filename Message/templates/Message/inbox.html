@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+    <h3>صندوق ورودی</h3>
+    <a href="{% url 'message:send' %}" class="btn btn-primary">پیام جدید</a>
+</div>
+<div class="list-group">
+    {% for msg in messages %}
+    <a class="list-group-item list-group-item-action {% if not msg.is_read %}bg-light fw-bold{% endif %}" href="{% url 'message:details' msg.id %}">
+        <div class="d-flex w-100 justify-content-between">
+            <h5 class="mb-1">{{ msg.subject }}</h5>
+            <small class="text-muted">{{ msg.created_at|timesince }} پیش</small>
+        </div>
+        <p class="mb-1">{{ msg.body|truncatewords:20 }}</p>
+        <small>فرستنده: {{ msg.sender.get_full_name }}</small>
+    </a>
+    {% empty %}
+        <div class="p-4 text-center text-muted">هیچ پیامی ندارید.</div>
+    {% endfor %}
+</div>
+{% endblock %}
