@@ -7,30 +7,82 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css">
     <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet"/>
     <style>
-        body { font-family: 'Vazirmatn', sans-serif; background-color: #f4f6f9; }
-        .navbar { background-color: #1a202c; }
-        .nav-link { color: #e2e8f0 !important; }
-        .nav-link:hover { color: #63b3ed !important; }
-        .card { border: none; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background-color: #f5f7fb;
+            min-height: 100vh;
+        }
+        .navbar-brand { font-weight: 600; }
+        .nav-link.active { color: #63b3ed !important; }
+        .card { border: none; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08); }
+        .attachment-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: .35rem;
+            padding: .25rem .65rem;
+            border-radius: 999px;
+            background: #e2e8f0;
+            color: #1a202c;
+            font-size: 0.85rem;
+        }
+        .form-control[type="file"] {
+            padding: .45rem .75rem;
+        }
     </style>
 </head>
 <body>
-<nav class="navbar navbar-expand-lg mb-4">
-  <div class="container">
-    <a class="navbar-brand text-white" href="{% url 'personnel:dashboard' %}">اتوماسیون</a>
-    <div class="collapse navbar-collapse">
-      <ul class="navbar-nav me-auto">
-        <li class="nav-item"><a class="nav-link" href="{% url 'personnel:dashboard' %}">داشبورد</a></li>
-        <li class="nav-item"><a class="nav-link" href="{% url 'attendance:list' %}">حضور و غیاب</a></li>
-        <li class="nav-item"><a class="nav-link" href="{% url 'leave_request:list' %}">مرخصی</a></li>
-        <li class="nav-item"><a class="nav-link" href="{% url 'message:inbox' %}">پیام‌ها</a></li>
-      </ul>
-      <span class="text-white small">{{ request.user.get_full_name }}</span>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+    <div class="container">
+        <a class="navbar-brand" href="{% url 'personnel:dashboard' %}">اتوماسیون سازمانی</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                {% if request.user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'personnel:dashboard' %}">داشبورد</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.app_name == 'attendance' %}active{% endif %}" href="{% url 'attendance:list' %}">حضور و غیاب</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.app_name == 'leave_request' %}active{% endif %}" href="{% url 'leave_request:list' %}">مرخصی</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.app_name == 'message' %}active{% endif %}" href="{% url 'message:inbox' %}">پیام‌ها</a>
+                    </li>
+                {% endif %}
+            </ul>
+            <div class="d-flex align-items-center gap-3 text-white">
+                {% if request.user.is_authenticated %}
+                    <div class="text-end small">
+                        <div>{{ request.user.get_full_name|default:request.user.username }}</div>
+                        <div class="text-muted">{{ request.user.position|default:'' }}</div>
+                    </div>
+                    <a class="btn btn-outline-light btn-sm" href="{% url 'logout' %}">خروج</a>
+                {% else %}
+                    <a class="btn btn-outline-light btn-sm" href="{% url 'login' %}">ورود</a>
+                {% endif %}
+            </div>
+        </div>
     </div>
-  </div>
 </nav>
-<div class="container">
+
+<main class="container py-4">
+    {% if messages %}
+        <div class="mb-3">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show shadow-sm" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
     {% block content %}{% endblock %}
-</div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

@@ -6,13 +6,35 @@
 </div>
 <div class="list-group">
     {% for msg in messages %}
-    <a class="list-group-item list-group-item-action {% if not msg.is_read %}bg-light fw-bold{% endif %}" href="{% url 'message:details' msg.id %}">
-        <div class="d-flex w-100 justify-content-between">
-            <h5 class="mb-1">{{ msg.subject }}</h5>
-            <small class="text-muted">{{ msg.created_at|timesince }} پیش</small>
+    <a class="list-group-item list-group-item-action py-3 {% if not msg.is_read %}bg-light border-start border-4 border-primary{% endif %}" href="{% url 'message:details' msg.id %}">
+        <div class="d-flex w-100 justify-content-between align-items-center mb-2">
+            <div>
+                <h5 class="mb-1 d-flex align-items-center gap-2 flex-wrap">
+                    <span>{{ msg.subject }}</span>
+                    {% if msg.has_attachments %}
+                        <span class="attachment-pill">📎 پیوست</span>
+                    {% endif %}
+                    {% if msg.reply_to %}
+                        <span class="attachment-pill bg-primary text-white">↩ پاسخ</span>
+                    {% endif %}
+                </h5>
+                <small class="text-muted">
+                    فرستنده: {{ msg.sender.get_full_name|default:msg.sender.username }}
+                    {% if msg.sender.department %}
+                        • {{ msg.sender.department }}
+                    {% endif %}
+                </small>
+            </div>
+            <div class="text-end">
+                {% if msg.is_read %}
+                    <span class="badge bg-success">خوانده شده</span>
+                {% else %}
+                    <span class="badge bg-warning text-dark">جدید</span>
+                {% endif %}
+                <div class="small text-muted mt-1">{{ msg.created_at|timesince }} پیش</div>
+            </div>
         </div>
-        <p class="mb-1">{{ msg.body|truncatewords:20 }}</p>
-        <small>فرستنده: {{ msg.sender.get_full_name }}</small>
+        <p class="mb-0 text-muted">{{ msg.body|truncatewords:22 }}</p>
     </a>
     {% empty %}
         <div class="p-4 text-center text-muted">هیچ پیامی ندارید.</div>

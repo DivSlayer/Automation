@@ -3,55 +3,92 @@
 {% block content %}
 <div class="card mb-4 bg-white">
     <div class="card-body">
-        <div class="d-flex justify-content-between align-items-center">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
             <div>
-                <h3 class="text-primary">خوش آمدید، {{ request.user.get_full_name }}</h3>
-                {% if personnel %}
-                    <p class="text-muted mb-0">{{ personnel.position }} | {{ personnel.department }}</p>
+                <h3 class="text-primary mb-1">خوش آمدید، {{ request.user.get_full_name|default:request.user.username }}</h3>
+                <div class="text-muted">
+                    {{ personnel.position|default:"سمت ثبت نشده" }} | {{ personnel.department|default:"بخش ثبت نشده" }}
+                </div>
+                {% if personnel.personnel_code %}
+                    <span class="badge bg-light text-dark border mt-2">کد پرسنلی: {{ personnel.personnel_code }}</span>
                 {% endif %}
             </div>
             <div class="text-center">
                 <h5 class="mb-0">{{ now|date:"l j F" }}</h5>
-                <small>{{ now|time:"H:i" }}</small>
+                <small class="text-muted">{{ now|time:"H:i" }}</small>
             </div>
         </div>
     </div>
 </div>
 
-<div class="row">
-    <!-- Attendance Widget -->
-    <div class="col-md-6">
+<div class="row g-4">
+    <div class="col-xl-6">
         <div class="card h-100">
-            <div class="card-header bg-success text-white">وضعیت حضور امروز</div>
+            <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                <span>وضعیت حضور امروز</span>
+                {% if attendance %}
+                    <span class="badge bg-light text-success fw-bold">ثبت شده</span>
+                {% else %}
+                    <span class="badge bg-warning text-dark">ثبت نشده</span>
+                {% endif %}
+            </div>
             <div class="card-body text-center">
                 {% if attendance %}
-                    <h2 class="display-6">{{ attendance.time_in|time:"H:i" }}</h2>
-                    <p class="text-success">زمان ورود ثبت شده</p>
-                    {% if not attendance.time_out %}
-                        <a href="{% url 'attendance:clock_out' %}" class="btn btn-danger w-50">خروج</a>
+                    <p class="text-muted">زمان ورود</p>
+                    <h2 class="display-5 text-success">{{ attendance.time_in|time:"H:i" }}</h2>
+                    {% if attendance.time_out %}
+                        <p class="mt-3">زمان خروج: <strong>{{ attendance.time_out|time:"H:i" }}</strong></p>
                     {% else %}
-                        <p>زمان خروج: {{ attendance.time_out|time:"H:i" }}</p>
+                        <a href="{% url 'attendance:clock_out' %}" class="btn btn-danger px-4 mt-3">ثبت خروج</a>
                     {% endif %}
                 {% else %}
-                    <p class="text-muted">هنوز وارد نشده‌اید</p>
-                    <a href="{% url 'attendance:clock_in' %}" class="btn btn-primary w-50">ثبت ورود</a>
+                    <p class="text-muted mb-4">امروز هنوز ورود خود را ثبت نکرده‌اید.</p>
+                    <a href="{% url 'attendance:clock_in' %}" class="btn btn-primary px-4">ثبت ورود</a>
                 {% endif %}
             </div>
         </div>
     </div>
 
-    <!-- Quick Links Widget -->
-    <div class="col-md-6">
+    <div class="col-xl-6">
         <div class="card h-100">
-            <div class="card-header bg-info text-white">دسترسی سریع</div>
+            <div class="card-header bg-info text-white d-flex justify-content-between">
+                <span>دسترسی‌های سریع</span>
+                <span class="badge bg-light text-dark">پیام‌های خوانده‌نشده: {{ unread_messages }}</span>
+            </div>
             <div class="card-body">
-                <div class="alert alert-warning">
-                    شما <strong>{{ unread_messages }}</strong> پیام خوانده نشده دارید.
+                <div class="d-grid gap-2 mb-4">
+                    <a href="{% url 'message:send' %}" class="btn btn-outline-primary">ارسال پیام داخلی</a>
+                    <a href="{% url 'leave_request:create' %}" class="btn btn-outline-secondary">ثبت درخواست مرخصی</a>
                 </div>
-                <div class="d-grid gap-2">
-                    <a href="{% url 'message:send' %}" class="btn btn-outline-primary">ارسال پیام</a>
-                    <a href="{% url 'leave_request:create' %}" class="btn btn-outline-secondary">درخواست مرخصی</a>
-                </div>
+                <h6 class="text-muted mb-3">آخرین پیام‌ها</h6>
+                <ul class="list-group list-group-flush">
+                    {% for msg in recent_messages %}
+                        <li class="list-group-item d-flex justify-content-between align-items-start">
+                            <div>
+                                <a href="{% url 'message:details' msg.id %}" class="text-decoration-none">
+                                    {{ msg.subject }}
+                                </a>
+                                <div class="small text-muted">
+                                    از {{ msg.sender.get_full_name|default:msg.sender.username }}
+                                    • {{ msg.created_at|timesince }} پیش
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                {% if msg.has_attachments %}
+                                    <span class="attachment-pill">📎</span>
+                                {% endif %}
+                                {% if msg.reply_to %}
+                                    <span class="attachment-pill bg-primary text-white">↩</span>
+                                {% endif %}
+                                {% if not msg.is_read %}
+                                    <span class="badge bg-warning text-dark">جدید</span>
+                                {% endif %}
+                            </div>
+                        </li>
+                    {% empty %}
+                        <li class="list-group-item text-muted text-center">پیامی برای نمایش وجود ندارد.</li>
+                    {% endfor %}
+                </ul>
             </div>
         </div>
     </div>

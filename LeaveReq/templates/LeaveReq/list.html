@@ -1,15 +1,13 @@
 {% extends 'base.html' %}
 {% block content %}
-<div class="d-flex justify-content-between mb-3">
-    <h3>تاریخچه مرخصی‌ها</h3>
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h3 class="mb-0">تاریخچه مرخصی‌ها</h3>
     <div class="d-flex gap-2">
-        <!-- دکمه مدیریت فقط برای کارکنان ارشد/مدیران نمایش داده می‌شود -->
         {% if request.user.is_staff %}
-            <a href="{% url 'leave_request:manage_list' %}" class="btn btn-warning text-dark">
+            <a href="{% url 'leave_request:manage_list' %}" class="btn btn-outline-warning text-dark">
                 پنل مدیریت
             </a>
         {% endif %}
-        
         <a href="{% url 'leave_request:create' %}" class="btn btn-primary">درخواست جدید +</a>
     </div>
 </div>
@@ -22,10 +20,14 @@
                 <td>{{ leave.get_leave_type_display }}</td>
                 <td dir="ltr" class="text-end">{{ leave.start_datetime|date:"Y-m-d H:i" }}</td>
                 <td>
-                    <span class="badge bg-{% if leave.status == 'approved' %}success{% elif leave.status == 'rejected' %}danger{% else %}warning{% endif %}">
+                    <span class="badge {% if leave.status == 'approved' %}bg-success{% elif leave.status == 'rejected' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
                         {{ leave.get_status_display }}
                     </span>
                 </td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="3" class="text-center text-muted py-4">درخواستی ثبت نشده است.</td>
             </tr>
         {% endfor %}
         </tbody>

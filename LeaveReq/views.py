@@ -1,7 +1,9 @@
-from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required, user_passes_test
-from .models import LeaveRequest
+from django.shortcuts import get_object_or_404, redirect, render
+
 from .forms import LeaveRequestForm
+from .models import LeaveRequest
 
 # Helper: Check if user is a manager (Staff or Superuser)
 def is_manager(user):
@@ -9,8 +11,11 @@ def is_manager(user):
 
 @login_required
 def leave_list(request):
-    # Employee: Views their own history
-    leaves = LeaveRequest.objects.filter(user=request.user).order_by('-created_at')
+    leaves = (
+        LeaveRequest.objects.filter(user=request.user)
+        .select_related('user')
+        .order_by('-created_at')
+    )
     return render(request, 'LeaveReq/list.html', {'leaves': leaves})
 
 @login_required
@@ -22,7 +27,8 @@ def create_leave(request):
             obj = form.save(commit=False)
             obj.user = request.user
             obj.save()
-            return redirect('LeaveReq:list')
+            messages.success(request, "درخواست مرخصی با موفقیت ثبت شد.")
+            return redirect('leave_request:list')
     else:
         form = LeaveRequestForm()
     return render(request, 'LeaveReq/form.html', {'form': form})
@@ -32,8 +38,11 @@ def create_leave(request):
 @login_required
 @user_passes_test(is_manager)
 def manage_leaves(request):
-    # Manager: Views all PENDING requests
-    pending_leaves = LeaveRequest.objects.filter(status='pending').order_by('created_at')
+    pending_leaves = (
+        LeaveRequest.objects.filter(status='pending')
+        .select_related('user')
+        .order_by('-created_at')
+    )
     return render(request, 'LeaveReq/manage_list.html', {'leaves': pending_leaves})
 
 @login_required
@@ -43,7 +52,8 @@ def approve_leave(request, leave_id):
     leave = get_object_or_404(LeaveRequest, id=leave_id)
     leave.status = 'approved'
     leave.save()
-    return redirect('LeaveReq:manage_list')
+    messages.success(request, "درخواست انتخاب‌شده تایید شد.")
+    return redirect('leave_request:manage_list')
 
 @login_required
 @user_passes_test(is_manager)
@@ -52,4 +62,5 @@ def reject_leave(request, leave_id):
     leave = get_object_or_404(LeaveRequest, id=leave_id)
     leave.status = 'rejected'
     leave.save()
-    return redirect('LeaveReq:manage_list')
+    messages.warning(request, "درخواست انتخاب‌شده رد شد.")
+    return redirect('leave_request:manage_list')

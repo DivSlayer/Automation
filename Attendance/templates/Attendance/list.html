@@ -1,14 +1,16 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="d-flex justify-content-between mb-3">
-    <h3>سوابق حضور و غیاب من</h3>
-    <a href="{% url 'personnel:dashboard' %}" class="btn btn-secondary">بازگشت به داشبورد</a>
-    {% if request.user.is_staff %}
-        <a href="{% url 'attendance:manage_list' %}" class="btn btn-warning text-dark">
-            پنل مدیریت
-        </a>
-    {% endif %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h3 class="mb-0">سوابق حضور و غیاب من</h3>
+    <div class="d-flex gap-2">
+        {% if request.user.is_staff %}
+            <a href="{% url 'attendance:manage_list' %}" class="btn btn-outline-warning text-dark">
+                پنل مدیریت
+            </a>
+        {% endif %}
+        <a href="{% url 'personnel:dashboard' %}" class="btn btn-secondary">داشبورد</a>
+    </div>
 </div>
 
 <div class="card shadow-sm">

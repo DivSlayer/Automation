@@ -1,17 +1,40 @@
+from django.contrib.auth.models import AbstractUser
 from django.db import models
-from django.contrib.auth.models import User
+from django.utils.translation import gettext_lazy as _
 
-class Personnel(models.Model):
-    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='personnel', verbose_name="کاربری")
-    personnel_code = models.CharField(max_length=20, unique=True, verbose_name="شماره پرسنلی")
-    department = models.CharField(max_length=100, verbose_name="دپارتمان/بخش")
-    position = models.CharField(max_length=100, verbose_name="سمت شغلی")
-    mobile = models.CharField(max_length=11, verbose_name="شماره موبایل")
-    address = models.TextField(blank=True, verbose_name="آدرس سکونت")
+
+class Personnel(AbstractUser):
+    personnel_code = models.CharField(
+        max_length=20,
+        unique=True,
+        verbose_name=_("شماره پرسنلی"),
+        help_text=_("کد یکتا برای هر کارمند"),
+    )
+    department = models.CharField(
+        max_length=100,
+        verbose_name=_("دپارتمان/بخش"),
+        blank=True,
+    )
+    position = models.CharField(
+        max_length=100,
+        verbose_name=_("سمت شغلی"),
+        blank=True,
+    )
+    mobile = models.CharField(
+        max_length=15,
+        verbose_name=_("شماره موبایل"),
+        blank=True,
+    )
+    address = models.TextField(
+        blank=True,
+        verbose_name=_("آدرس سکونت"),
+    )
 
     class Meta:
-        verbose_name = "پرونده پرسنلی"
-        verbose_name_plural = "پرونده‌های پرسنلی"
+        verbose_name = _("کاربر سیستم")
+        verbose_name_plural = _("کاربران سیستم")
 
     def __str__(self):
-        return f"{self.user.get_full_name()} ({self.personnel_code})"
+        full_name = self.get_full_name()
+        identifier = self.personnel_code or self.username
+        return f"{full_name or self.username} ({identifier})"

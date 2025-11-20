@@ -2,15 +2,44 @@
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-md-8">
-        <div class="card">
-            <div class="card-header">ارسال پیام</div>
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <span>ارسال پیام داخلی</span>
+                {% if reply_to %}
+                    <span class="badge bg-light text-dark">پاسخ به {{ reply_to.sender.get_full_name|default:reply_to.sender.username }}</span>
+                {% endif %}
+            </div>
             <div class="card-body">
-                <form method="post">
+                <form method="post" enctype="multipart/form-data" novalidate>
                     {% csrf_token %}
-                    {{ form.as_p }}
-                    <div class="mt-3 d-flex justify-content-between">
-                        <a href="{% url 'message:inbox' %}" class="btn btn-secondary">انصراف</a>
-                        <button type="submit" class="btn btn-primary">ارسال</button>
+                    {% if reply_to %}
+                        <input type="hidden" name="reply_to" value="{{ reply_to.id }}">
+                        <div class="alert alert-info small d-flex flex-column gap-1">
+                            <div><strong>در پاسخ به:</strong> {{ reply_to.subject }}</div>
+                            <div class="text-muted" style="white-space: pre-wrap;">{{ reply_to.body|truncatechars:200 }}</div>
+                            <a href="{% url 'message:details' reply_to.id %}" class="text-decoration-none">مشاهده پیام اصلی ↗</a>
+                        </div>
+                    {% endif %}
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger small">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}
+                                <small class="form-text text-muted">{{ field.help_text }}</small>
+                            {% endif %}
+                            {% for error in field.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                    <div class="mt-4 d-flex justify-content-between">
+                        <a href="{% url 'message:inbox' %}" class="btn btn-outline-secondary">انصراف</a>
+                        <button type="submit" class="btn btn-success px-4">ارسال پیام</button>
                     </div>
                 </form>
             </div>

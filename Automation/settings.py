@@ -131,6 +131,8 @@ STATIC_ROOT = os.path.join(PROJECT_ROOT, "static")
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+# Custom user model
+AUTH_USER_MODEL = 'Personnel.Personnel'
 # ... bottom of settings.py ...
 
 # Redirect to home (dashboard) after login
