@@ -37,6 +37,14 @@
                             {% endfor %}
                         </div>
                     {% endfor %}
+                    
+                    <!-- Manually add file input here -->
+                    <div class="mb-3">
+                        <label for="attachments" class="form-label">پیوست‌ها</label>
+                        <input type="file" name="attachments" multiple class="form-control" accept="*/*">
+                        <small class="form-text text-muted">می‌توانید چندین فایل را انتخاب کنید (حداکثر ۱۰ فایل).</small>
+                    </div>
+
                     <div class="mt-4 d-flex justify-content-between">
                         <a href="{% url 'message:inbox' %}" class="btn btn-outline-secondary">انصراف</a>
                         <button type="submit" class="btn btn-success px-4">ارسال پیام</button>

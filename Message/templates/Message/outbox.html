@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+    <div>
+        <h3>پیام‌های ارسال‌شده</h3>
+        <p class="text-muted small mb-0">در اینجا می‌توانید پیام‌هایی را که ارسال کرده‌اید ببینید.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'message:inbox' %}" class="btn btn-outline-secondary">صندوق ورودی</a>
+        <a href="{% url 'message:send' %}" class="btn btn-primary">پیام جدید</a>
+    </div>
+</div>
+<div class="list-group">
+    {% for msg in messages %}
+    <a class="list-group-item list-group-item-action py-3" href="{% url 'message:details' msg.id %}">
+        <div class="d-flex w-100 justify-content-between align-items-center mb-2">
+            <div>
+                <h5 class="mb-1 d-flex align-items-center gap-2 flex-wrap">
+                    <span>{{ msg.subject }}</span>
+                    {% if msg.has_attachments %}
+                        <span class="attachment-pill">📎 پیوست</span>
+                    {% endif %}
+                    {% if msg.reply_to %}
+                        <span class="attachment-pill bg-primary text-white">↩ پاسخ</span>
+                    {% endif %}
+                </h5>
+                <small class="text-muted">
+                    گیرنده: {{ msg.recipient.get_full_name|default:msg.recipient.username }}
+                    {% if msg.recipient.department %}
+                        • {{ msg.recipient.department }}
+                    {% endif %}
+                </small>
+            </div>
+            <div class="text-end">
+                <span class="badge bg-light text-dark border">ارسال شده</span>
+                <div class="small text-muted mt-1">{{ msg.created_at|date:"Y/m/d H:i" }}</div>
+            </div>
+        </div>
+        <p class="mb-0 text-muted">{{ msg.body|truncatewords:22 }}</p>
+    </a>
+    {% empty %}
+        <div class="p-4 text-center text-muted">پیام ارسالی وجود ندارد.</div>
+    {% endfor %}
+</div>
+{% endblock %}
+
+

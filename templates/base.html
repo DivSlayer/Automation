@@ -52,6 +52,17 @@
                     <li class="nav-item">
                         <a class="nav-link {% if request.resolver_match.app_name == 'message' %}active{% endif %}" href="{% url 'message:inbox' %}">پیام‌ها</a>
                     </li>
+                    {% if request.user.is_staff %}
+                        <li class="nav-item">
+                            
+                            <a class="nav-link{% if request.resolver_match.url_name in 'pending_personnel create_personnel' %} active{% endif %}"
+                            href="{% url 'personnel:pending_personnel' %}">
+                            کاربران
+                         </a>
+                         
+
+                        </li>
+                    {% endif %}
                 {% endif %}
             </ul>
             <div class="d-flex align-items-center gap-3 text-white">

@@ -1,8 +1,14 @@
 {% extends 'base.html' %}
 {% block content %}
 <div class="d-flex justify-content-between mb-3">
-    <h3>صندوق ورودی</h3>
-    <a href="{% url 'message:send' %}" class="btn btn-primary">پیام جدید</a>
+    <div>
+        <h3>صندوق ورودی</h3>
+        <p class="text-muted small mb-0">پیام‌های دریافتی شما در این بخش نمایش داده می‌شوند.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'message:outbox' %}" class="btn btn-outline-secondary">ارسالی‌ها</a>
+        <a href="{% url 'message:send' %}" class="btn btn-primary">پیام جدید</a>
+    </div>
 </div>
 <div class="list-group">
     {% for msg in messages %}

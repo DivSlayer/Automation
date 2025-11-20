@@ -4,6 +4,8 @@ from django.core.exceptions import PermissionDenied
 from django.http import HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 
+from Personnel.decorators import approval_required
+
 from .forms import MessageForm
 from .models import Message, MessageAttachment
 
@@ -31,6 +33,17 @@ def inbox(request):
 
 
 @login_required
+def outbox(request):
+    sent_messages = (
+        Message.objects.filter(sender=request.user)
+        .select_related('recipient', 'reply_to')
+        .prefetch_related('attachments')
+        .order_by('-created_at')
+    )
+    return render(request, 'Message/outbox.html', {'messages': sent_messages})
+
+
+@login_required
 def message_detail(request, message_id):
     msg = get_object_or_404(
         Message.objects.select_related('sender', 'recipient', 'reply_to')
@@ -51,7 +64,9 @@ def message_detail(request, message_id):
     return render(request, 'Message/detail.html', {'msg': msg, 'replies': replies})
 
 
+
 @login_required
+@approval_required
 def send_message(request):
     reply_to = None
     initial = {}
@@ -81,7 +96,23 @@ def send_message(request):
             msg.reply_to = reply_to
         msg.save()
 
-        for uploaded_file in request.FILES.getlist('attachments'):
+        # Manually handle file uploads
+        attachments = request.FILES.getlist('attachments')
+
+        # Validate file count (max 10 files)
+        if len(attachments) > 10:
+            form.add_error('attachments', 'حداکثر ۱۰ فایل می‌توانید ارسال کنید.')
+            return render(request, 'Message/send.html', {'form': form, 'reply_to': reply_to})
+
+        # Validate total size (10MB max)
+        total_size = sum(f.size for f in attachments)
+        max_size = 10 * 1024 * 1024  # 10MB
+        if total_size > max_size:
+            form.add_error('attachments', 'حجم فایل‌ها نباید بیشتر از ۱۰ مگابایت باشد.')
+            return render(request, 'Message/send.html', {'form': form, 'reply_to': reply_to})
+
+        # Save the attachments
+        for uploaded_file in attachments:
             MessageAttachment.objects.create(
                 message=msg,
                 file=uploaded_file,

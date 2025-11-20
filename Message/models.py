@@ -2,6 +2,10 @@ from django.conf import settings
 from django.db import models
 
 
+
+def get_attachment_path(instance, filename):
+    return f'message_attachments/{instance.message.id}/{filename}'
+
 class Message(models.Model):
     sender = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -49,7 +53,7 @@ class MessageAttachment(models.Model):
         verbose_name="پیام",
     )
     file = models.FileField(
-        upload_to='message_attachments/%Y/%m/%d/',
+        upload_to=get_attachment_path,
         verbose_name="فایل پیوست",
     )
     original_name = models.CharField(max_length=255, blank=True, verbose_name="نام فایل")

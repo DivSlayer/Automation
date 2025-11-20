@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card shadow-sm">
+    <div class="card-header bg-warning text-dark d-flex justify-content-between align-items-center">
+        <span>کاربران در انتظار تایید</span>
+        <a href="{% url 'personnel:create_personnel' %}" class="btn btn-sm btn-outline-dark">ایجاد کاربر جدید</a>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>نام و نام خانوادگی</th>
+                        <th>نام کاربری</th>
+                        <th>شماره پرسنلی</th>
+                        <th>تاریخ عضویت</th>
+                        <th class="text-end">اقدام</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for user in pending_users %}
+                    <tr>
+                        <td>{{ user.get_full_name|default:'-' }}</td>
+                        <td>{{ user.username }}</td>
+                        <td>{{ user.personnel_code }}</td>
+                        <td>{{ user.date_joined|date:"Y/m/d" }}</td>
+                        <td class="text-end">
+                            <form method="post" action="{% url 'personnel:approve_personnel' user.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-success btn-sm">تایید</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-4">کاربر در انتظاری وجود ندارد.</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+

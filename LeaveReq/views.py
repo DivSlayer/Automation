@@ -2,6 +2,8 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.shortcuts import get_object_or_404, redirect, render
 
+from Personnel.decorators import approval_required
+
 from .forms import LeaveRequestForm
 from .models import LeaveRequest
 
@@ -19,6 +21,7 @@ def leave_list(request):
     return render(request, 'LeaveReq/list.html', {'leaves': leaves})
 
 @login_required
+@approval_required
 def create_leave(request):
     # Employee: Creates a new request
     if request.method == 'POST':

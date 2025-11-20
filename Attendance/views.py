@@ -2,6 +2,8 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from django.shortcuts import redirect, render
 from django.utils import timezone
 
+from Personnel.decorators import approval_required
+
 from .models import Attendance
 
 
@@ -10,6 +12,7 @@ def is_manager(user):
 
 
 @login_required
+@approval_required
 def clock_in(request):
     today = timezone.localdate()
     if not Attendance.objects.filter(user=request.user, date=today).exists():
@@ -20,6 +23,7 @@ def clock_in(request):
 
 
 @login_required
+@approval_required
 def clock_out(request):
     today = timezone.localdate()
     attendance = (

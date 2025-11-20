@@ -13,10 +13,11 @@ class PersonnelAdmin(UserAdmin):
         'personnel_code',
         'department',
         'position',
+        'is_approved',
         'is_active',
         'is_staff',
     )
-    list_filter = ('is_staff', 'is_superuser', 'department')
+    list_filter = ('is_staff', 'is_superuser', 'department', 'is_approved')
     search_fields = ('username', 'first_name', 'last_name', 'personnel_code', 'department')
     fieldsets = UserAdmin.fieldsets + (
         (
@@ -28,6 +29,8 @@ class PersonnelAdmin(UserAdmin):
                     'position',
                     'mobile',
                     'address',
+                    'is_approved',
+                    'must_change_password',
                 )
             },
         ),

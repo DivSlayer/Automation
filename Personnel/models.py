@@ -29,6 +29,18 @@ class Personnel(AbstractUser):
         blank=True,
         verbose_name=_("آدرس سکونت"),
     )
+    is_approved = models.BooleanField(
+        default=False,
+        verbose_name=_("تایید شده توسط سرپرست"),
+        help_text=_(
+            "تا قبل از تایید، دسترسی کاربر به عملکردهای سیستم محدود خواهد بود."
+        ),
+    )
+    must_change_password = models.BooleanField(
+        default=False,
+        verbose_name=_("الزام تغییر رمز عبور"),
+        help_text=_("کاربر باید بعد از ورود رمز عبور خود را تغییر دهد."),
+    )
 
     class Meta:
         verbose_name = _("کاربر سیستم")
