@@ -30,6 +30,9 @@ urlpatterns = [
 
     path('messages/', include('Message.urls')),
     path('accounts/', include('django.contrib.auth.urls')),
+    
+    # API URLs
+    path('', include('Automation.api_urls')),
 ]
 
 if settings.DEBUG:
